@@ -21,14 +21,17 @@ datasheet 的某一页，或某个驱动源码的某一行。
 
 ## 目录内容
 
-| 路径 | 内容 |
-|---|---|
-| `rtl8101-family-manual.md` | RTL8101 家族 —— PCIe 百兆以太网控制器，1495 行（三语：`.md` / `.en.md` / `.zh-Hant.md`） |
-| `rtl8125-family-manual.md` | RTL8125 家族 —— PCIe 2.5G 多速率控制器，1505 行（三语：`.md` / `.en.md` / `.zh-Hant.md`） |
-| `rtl8168-family-manual.md` | RTL8168 家族 —— PCIe 千兆以太网控制器，1602 行（三语：`.md` / `.en.md` / `.zh-Hant.md`） |
+三份深度手册均提供三种语言版本，点击对应语言即可打开：
 
-三份手册均提供三种语言版本：不带后缀的 `.md` 为简体中文、`.en.md` 为英文、`.zh-Hant.md` 为繁体中文，每篇文件顶部均有语言互跳链接。
-| `references/` | 41 个文件：datasheet、寄存器映射、Layout 指南、厂商与 BSD 驱动、PXE/UEFI UNDI、配置工具 |
+| 手册（行数） | 简体中文 | English | 繁體中文 |
+|---|---|---|---|
+| RTL8101 家族 —— PCIe 百兆以太网控制器（1497） | [简体中文](rtl8101-family-manual.md) | [English](rtl8101-family-manual.en.md) | [繁體中文](rtl8101-family-manual.zh-Hant.md) |
+| RTL8125 家族 —— PCIe 2.5G 多速率控制器（1508） | [简体中文](rtl8125-family-manual.md) | [English](rtl8125-family-manual.en.md) | [繁體中文](rtl8125-family-manual.zh-Hant.md) |
+| RTL8168 家族 —— PCIe 千兆以太网控制器（1605） | [简体中文](rtl8168-family-manual.md) | [English](rtl8168-family-manual.en.md) | [繁體中文](rtl8168-family-manual.zh-Hant.md) |
+
+不带后缀的 `.md` 为简体中文、`.en.md` 为英文、`.zh-Hant.md` 为繁体中文，每篇文件顶部均有语言互跳链接。
+
+`references/` 包含 41 个文件：datasheet、寄存器映射、Layout 指南、厂商与 BSD 驱动、PXE/UEFI UNDI、配置工具。
 
 ## 三大家族一览
 

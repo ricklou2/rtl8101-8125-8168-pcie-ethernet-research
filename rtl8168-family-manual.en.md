@@ -1480,7 +1480,7 @@ int main(int ac, char **av)
     int fd = socket(AF_INET, SOCK_DGRAM, 0);
     rtl(fd, n, 0, 0x37, 1);    /* ChipCmd */
     rtl(fd, n, 2, 0x01, 2);    /* PHY BMSR */
-    rtl(fd, n, 8, 0x1B0, 4);   /* ERI（READ_ERI=8） */
+    rtl(fd, n, 8, 0x1B0, 4);   /* ERI (READ_ERI=8) */
     close(fd);
     return 0;
 }

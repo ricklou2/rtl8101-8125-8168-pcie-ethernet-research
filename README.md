@@ -23,14 +23,17 @@ datasheet page or a driver source line.
 
 ## What's inside
 
-| Path | Content |
-|---|---|
-| `rtl8101-family-manual.md` | RTL8101 family — PCIe 100M Ethernet controllers, 1,495 lines (three languages: `.md` / `.en.md` / `.zh-Hant.md`) |
-| `rtl8125-family-manual.md` | RTL8125 family — PCIe 2.5G multi-rate controllers, 1,505 lines (three languages: `.md` / `.en.md` / `.zh-Hant.md`) |
-| `rtl8168-family-manual.md` | RTL8168 family — PCIe GbE controllers, 1,602 lines (three languages: `.md` / `.en.md` / `.zh-Hant.md`) |
+Three deep-dive manuals, each available in three languages. Click a language to open it:
 
-All three manuals are available in three languages: bare `.md` is 简体中文, `.en.md` is English, and `.zh-Hant.md` is 繁體中文, with cross-links at the top of each file.
-| `references/` | 41 files: datasheets, register maps, layout guides, vendor and BSD drivers, PXE/UEFI UNDI, config tools |
+| Manual (lines) | 简体中文 | English | 繁體中文 |
+|---|---|---|---|
+| RTL8101 family — PCIe 100M Ethernet controllers (1,497) | [简体中文](rtl8101-family-manual.md) | [English](rtl8101-family-manual.en.md) | [繁體中文](rtl8101-family-manual.zh-Hant.md) |
+| RTL8125 family — PCIe 2.5G multi-rate controllers (1,508) | [简体中文](rtl8125-family-manual.md) | [English](rtl8125-family-manual.en.md) | [繁體中文](rtl8125-family-manual.zh-Hant.md) |
+| RTL8168 family — PCIe GbE controllers (1,605) | [简体中文](rtl8168-family-manual.md) | [English](rtl8168-family-manual.en.md) | [繁體中文](rtl8168-family-manual.zh-Hant.md) |
+
+The bare `.md` is 简体中文, `.en.md` is English and `.zh-Hant.md` is 繁體中文; every file carries cross-links to the other two at the top.
+
+`references/` holds 41 files: datasheets, register maps, layout guides, vendor and BSD drivers, PXE/UEFI UNDI and config tools.
 
 ## The three families at a glance
 

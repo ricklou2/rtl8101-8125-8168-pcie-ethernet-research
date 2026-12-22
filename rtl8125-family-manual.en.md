@@ -1379,7 +1379,7 @@ int main(int ac, char **av)
     int fd = socket(AF_INET, SOCK_DGRAM, 0);
     rtl(fd, n, 0, 0x37, 1);    /* ChipCmd */
     rtl(fd, n, 2, 0x01, 2);    /* PHY BMSR */
-    rtl(fd, n, 14, 0xD440, 2); /* MAC OCP（READ_MAC_OCP=14） */
+    rtl(fd, n, 14, 0xD440, 2); /* MAC OCP (READ_MAC_OCP=14) */
     close(fd);
     return 0;
 }

@@ -1,0 +1,19 @@
+# OS / editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+
+# temporary / backup files
+*.bak
+*.tmp
+*.orig
+*.rej
+
+# build output
+*.o
+*.ko
+*.mod
+*.mod.c
+__pycache__/

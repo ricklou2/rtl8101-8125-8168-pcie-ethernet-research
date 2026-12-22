@@ -1,3 +1,5 @@
+> [English](rtl8125-family-manual.en.md) · [**简体中文**](rtl8125-family-manual.md) · [繁體中文](rtl8125-family-manual.zh-Hant.md)
+
 # RTL8125 家族深度技术手册：PCI Express 2.5G 多速率以太网控制器（增强版）
 
 > 本手册聚焦 Realtek **RTL8125 家族**（PCIe 接口的 10/100/1000/2500M 四速集成以太网控制器），以 RTL815x USB 深度手册为对标，逐项展开寄存器（公开/私有/隐藏、V1/V2/V4 多版本）、描述符位段、PTP 精确时间、固件字节码、RSS 多队列、CDT 线缆诊断、DASH、硬件减负与 **Linux 调试方法**。

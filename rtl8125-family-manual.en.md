@@ -1095,10 +1095,10 @@ RTL_W32(tp, TX_NEW_CTRL, tx_new);
 ### 6.1 Descriptor Structure
 
 ```c
-struct TxDesc { u32 opts1; u32 opts2; u64 addr; u32 rsv[4]; };/* 32B */
-struct RxDesc { u32 opts1; u32 opts2; u64 addr; };/* 16B */
-struct RxDescV3 {... RSSResult/HeaderLen/TimeStamp/opts... };/* 32B */
-struct RxDescV4 { RSSInfo/RSSResult; opts2/opts1; };/* 16B */
+struct TxDesc { u32 opts1; u32 opts2; u64 addr; u32 rsv[4]; };   /* 32B */
+struct RxDesc { u32 opts1; u32 opts2; u64 addr; };              /* 16B */
+struct RxDescV3 { ... RSSResult/HeaderLen/TimeStamp/opts ... }; /* 32B */
+struct RxDescV4 { RSSInfo/RSSResult; opts2/opts1; };            /* 16B */
 ```
 
 ### 6.2 Common bits
@@ -1230,7 +1230,7 @@ New silicon steppings only need a `.fw` update; conditionals, loops and delays l
 
 ```bash
 phc2sys -s eth0 -c CLOCK_REALTIME   # sync system clock from the PHC
-ptp4l -i eth0 -m -H # run PTP(hardware timestamp)
+ptp4l -i eth0 -m -H                 # run PTP(hardware timestamp)
 ethtool -T eth0                     # show timestamping capabilities
 testptp -d /dev/ptp0 -g             # read PHC time
 ```
@@ -1352,7 +1352,7 @@ RTL8125D and similar models can attach an external **RTL8221D 2.5G fibre PHY** (
 Exposed via SIOCRTLTOOL (SIOCDEVPRIVATE+1) for MAC/PHY/EPHY/ERI/PCI/EEPROM/OOB/MAC-OCP/PHY-OCP read/write and PCI diagnostics; the command set matches r8101/8168.
 
 ```c
-/* rtltool_dump.c gcc rtltool_dump.c -o rtltool_dump */
+/* rtltool_dump.c  gcc rtltool_dump.c -o rtltool_dump */
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
@@ -1375,11 +1375,11 @@ static int rtl(int fd, const char *n, unsigned c, unsigned o, unsigned l)
 }
 int main(int ac, char **av)
 {
-    const char *n = ac > 1 ? av[1]: "eth0";
+    const char *n = ac > 1 ? av[1] : "eth0";
     int fd = socket(AF_INET, SOCK_DGRAM, 0);
-    rtl(fd, n, 0, 0x37, 1);/* ChipCmd */
-    rtl(fd, n, 2, 0x01, 2);/* PHY BMSR */
-    rtl(fd, n, 14, 0xD440, 2);/* MAC OCP(READ_MAC_OCP=14) */
+    rtl(fd, n, 0, 0x37, 1);    /* ChipCmd */
+    rtl(fd, n, 2, 0x01, 2);    /* PHY BMSR */
+    rtl(fd, n, 14, 0xD440, 2); /* MAC OCP（READ_MAC_OCP=14） */
     close(fd);
     return 0;
 }
@@ -1388,25 +1388,25 @@ int main(int ac, char **av)
 ### 16.2 Full ethtool set (including PTP/timestamps)
 
 ```bash
-ethtool -i eth0 # driver/firmware/bus
-ethtool -g/-G eth0 # ring
+ethtool -i eth0                  # driver/firmware/bus
+ethtool -g/-G eth0               # ring
 ethtool -k/-K eth0               # offloads (including double VLAN/SCTP)
-ethtool -d eth0 # register
-ethtool -e/-E eth0 # EEPROM/eFuse
-ethtool -t eth0 # self-test
+ethtool -d eth0                  # register
+ethtool -e/-E eth0               # EEPROM/eFuse
+ethtool -t eth0                  # self-test
 ethtool -S eth0                  # statistics (including hwtstamp timeouts/skips)
-ethtool -T eth0 # timestamp/PTP Capability
+ethtool -T eth0                  # timestamp/PTP Capability
 ethtool -x/-X eth0               # RSS indirection table / tuning
-ethtool -l/-L eth0 # queue
+ethtool -l/-L eth0               # queue
 ethtool --show-eee/--set-eee eth0 # EEE
-ethtool -a/-c/-C eth0 # flow control/interrupt coalescing
+ethtool -a/-c/-C eth0            # flow control/interrupt coalescing
 ethtool -p eth0                  # locate the NIC
 ```
 
 ### 16.3 PTP/PHC debugging
 
 ```bash
-ls/dev/ptp*
+ls /dev/ptp*
 phc2sys -s eth0 -c CLOCK_REALTIME -m
 ptp4l -i eth0 -m -H
 testptp -d /dev/ptp0 -g          # read the PHC
@@ -1416,19 +1416,19 @@ testptp -d /dev/ptp0 -p 1000000000   # periodic output
 ### 16.4 Procfs/sysfs(CDT/testmode/DASH)
 
 ```bash
-ls/proc/net/r8125/<iface>/
-cat/proc/net/r8125/<iface>/cdt # cable diagnostics
-echo 1 >/sys/class/net/eth0/rtk_adv/testmode
-ls/sys/class/net/eth0/queues/
+ls /proc/net/r8125/<iface>/
+cat /proc/net/r8125/<iface>/cdt        # cable diagnostics
+echo 1 > /sys/class/net/eth0/rtk_adv/testmode
+ls /sys/class/net/eth0/queues/
 ```
 
 ### 16.5 Firmware and multi-queue
 
 ```bash
 dmesg | grep -i firmware
-ls/lib/firmware/rtl_nic/rtl8125*
+ls /lib/firmware/rtl_nic/rtl8125*
 cat /proc/interrupts | grep eth0       # distribution of the 32 MSI-X vectors
-echo <mask> >/proc/irq/<irq>/smp_affinity
+echo <mask> > /proc/irq/<irq>/smp_affinity
 ```
 
 ### 16.6 Logs and PCI
@@ -1442,8 +1442,8 @@ modinfo r8125
 ### 16.7 Dynamic debug and ftrace
 
 ```bash
-echo 'module r8125 +p' >/sys/kernel/debug/dynamic_debug/control
-cd/sys/kernel/debug/tracing
+echo 'module r8125 +p' > /sys/kernel/debug/dynamic_debug/control
+cd /sys/kernel/debug/tracing
 echo function > current_tracer
 echo rtl8125* > set_ftrace_filter
 echo 1 > tracing_on; cat trace_pipe
@@ -1456,7 +1456,7 @@ tcpdump -i eth0 -nn -e -w cap.pcap
 dropwatch -l kas
 perf top
 ip -s link show eth0
-cat/proc/net/dev
+cat /proc/net/dev
 ```
 
 ### 16.9 Common issue diagnosis

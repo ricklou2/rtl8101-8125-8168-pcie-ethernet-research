@@ -1,6 +1,6 @@
 > [English](rtl8168-family-manual.en.md) · [简体中文](rtl8168-family-manual.md) · [**繁體中文**](rtl8168-family-manual.zh-Hant.md)
 
-# RTL8168 家族深度技術手冊：PCI Express 1G乙太網路控制器（增強版）
+# RTL8168 家族深度技術手冊：PCI Express 千兆乙太網路控制器（增強版）
 
 > 本手冊聚焦 Realtek **RTL8168 家族**（PCI Express 介面的 10/100/1000M 三速整合乙太網路控制器），以 RTL815x USB 深度手冊為對標，逐項展開暫存器（公開/私有/隱藏）、描述符位段、韌體位元組碼、RSS 多佇列、CDT 線纜診斷、自檢回路、硬體卸載與 **Linux 除錯方法**。
 > 依據：Realtek **RTL8111B/8168B Registers Datasheet Rev1.0**（75 頁，逐位暫存器）、官方 Linux 驅動 **r8168 v8.057.00** 原始碼（r8168_n.c / r8168.h / r8168_firmware.c / r8168_rss.c / rtltool.c）。
@@ -29,11 +29,11 @@
 
 ### 1.1 單晶片整合了什麼
 
-RTL8168 家族是 Realtek 出貨量最大的**1G板載網絡卡**單晶片，一顆晶晶片內整合：
+RTL8168 家族是 Realtek 出貨量最大的**千兆板載網路卡**單晶片，一顆晶片內整合：
 
 - 符合 IEEE 802.3 的**三速 MAC**（10/100/1000）；
 - **PCI Express 匯流排控制器 + PCIe PHY**（早期 PCIe 1.1，後期 2.x）；
-- 晶片內**1G PHY**（與獨立 RTL8211 同源）；
+- 晶片內**千兆 PHY**（與獨立 RTL8211 同源）；
 - DMA 引擎、收發 FIFO、描述符 ring 控制器；
 - 可選外部 EEPROM（9346/93C46）或內部 **eFuse/OTP**；
 - 後期型號整合管理微處理器（執行韌體位元組碼）、RSS、DASH、PTP 等。
@@ -42,8 +42,8 @@ RTL8168 家族是 Realtek 出貨量最大的**1G板載網絡卡**單晶片，一
 
 | 家族 | 速率 | 描述符 | 佇列 |
 |---|---|---|---|
-| RTL8101 | 100M | 16B | 單佇列 |
-| **RTL8168** | **1G** | 16B/32B | 2TX/4RX |
+| RTL8101 | 百兆 | 16B | 單佇列 |
+| **RTL8168** | **千兆** | 16B/32B | 2TX/4RX |
 | RTL8125 | 2.5G | 32B | 多佇列 |
 
 ### 1.3 與 USB 家族的同源關係
@@ -58,7 +58,7 @@ RTL8168 與 RTL815x 共享同一套 MAC/PHY/描述符設計語言，差異僅在
 
 | Device ID | 說明 |
 |---|---|
-| 0x8168 | 主流1G |
+| 0x8168 | 主流千兆 |
 | 0x8161 | 變體 |
 | 0x2502 / 0x2600 | 後期/移動 |
 | 0x4300 | D-Link 客製 |
@@ -140,8 +140,8 @@ CFG 35/36 需再讀 OCP `0xD006`：`&0xFF00==0x0100`→35，`==0x0300`→36。�
 ### 3.1 傳送路徑（TX）
 
 1. 驅動在主機記憶體構造 skb，對映為 DMA 位址，填入 TX 描述符（含 offload 位、MSS、VLAN）；
-2. 寫 `TxPoll`（NPQ/HPQ）或門鈴，通知網絡卡；
-3. 網絡卡 PCIe 匯流排主控經 DMA 讀描述符與資料到 TX FIFO；
+2. 寫 `TxPoll`（NPQ/HPQ）或門鈴，通知網路卡；
+3. 網路卡 PCIe 匯流排主控經 DMA 讀描述符與資料到 TX FIFO；
 4. MAC 加幀頭/補 padding/計算 CRC（或執行 TSO 分段），經 PHY 序列化到網線；
 5. 完成後清描述符 DescOwn，觸發 TX 中斷，驅動回收。
 
@@ -149,7 +149,7 @@ CFG 35/36 需再讀 OCP `0xD006`：`&0xFF00==0x0100`→35，`==0x0300`→36。�
 
 1. 驅動預先 post 一批 RX 描述符（指向空 skb 緩衝）並置 DescOwn；
 2. PHY 收模擬訊號→解碼→MAC 校驗位址/過濾；
-3. 資料入 RX FIFO，網絡卡經 DMA 寫入主機緩衝；
+3. 資料入 RX FIFO，網路卡經 DMA 寫入主機緩衝；
 4. 寫回描述符狀態（協議、校驗結果、VLAN、錯誤），清 DescOwn；
 5. 觸發 RX 中斷/NAPI，驅動取幀上送協議棧並補 post 新緩衝。
 
@@ -163,7 +163,7 @@ CFG 35/36 需再讀 OCP `0xD006`：`&0xFF00==0x0100`→35，`==0x0300`→36。�
 
 ### 4.1 PCIe BAR 與 MMIO
 
-網絡卡在 PCIe 設定空間宣告一個 Memory BAR，驅動 ioremap 後透過 MMIO 直接讀寫暫存器。訪問寬度 8/16/32 位，暫存器空間約 256 位元組。
+網路卡在 PCIe 設定空間宣告一個 Memory BAR，驅動 ioremap 後透過 MMIO 直接讀寫暫存器。訪問寬度 8/16/32 位，暫存器空間約 256 位元組。
 
 ```c
 #define RTL_R8(reg)   readb(tp->mmio + (reg))
@@ -395,7 +395,7 @@ RTL_W8(tp, ChipCmd, CmdTxEnb | CmdRxEnb);
 #### `0x38` TxPoll　[公開]
 
 - **域**：命令　**訪問寬度**：byte　**屬性**：公開
-- **功能**：傳送輪詢，通知網絡卡立即輪詢對應環。
+- **功能**：傳送輪詢，通知網路卡立即輪詢對應環。
 
 | 位段 | 值 | 含義 |
 |---|---|---|
@@ -704,8 +704,8 @@ while (RTL_R32(tp, PHYAR) & 0x80000000) udelay(10);
 |---|---|---|
 | PowerSaveStatus | 0x80 | 節能 |
 | TxFlowCtrl/RxFlowCtrl | 0x40/0x20 | 流控 |
-| _1000bpsF | 0x10 | 1G全雙工 |
-| _100bps/_10bps | 0x08/0x04 | 100M/十兆 |
+| _1000bpsF | 0x10 | 千兆全雙工 |
+| _100bps/_10bps | 0x08/0x04 | 百兆/十兆 |
 | LinkStatus | 0x02 | 鏈路 |
 | FullDup | 0x01 | 全雙工 |
 
@@ -1090,7 +1090,7 @@ struct RxDescV2 { u32 opts1; u32 opts2; u64 addr;
 
 | 位 | 名稱 | 含義 |
 |---|---|---|
-| 31 | DescOwn | 1=網絡卡所有 |
+| 31 | DescOwn | 1=網路卡所有 |
 | 30 | RingEnd | 環結尾 |
 | 29 | FirstFrag | 首分片 |
 | 28 | LastFrag | 末分片 |
@@ -1156,8 +1156,8 @@ V2 描述符 32 位元組，多出的 `RSSResult` 記錄硬體計算的 RSS 雜�
 | 0x04 | ANAR | 通告能力 |
 | 0x05 | ANLPAR | 夥伴能力 |
 | 0x06 | ANER | 協商擴充 |
-| 0x09 | 1000BASE-T 控制 | 1G控制 |
-| 0x0A | 1000BASE-T 狀態 | 1G狀態 |
+| 0x09 | 1000BASE-T 控制 | 千兆控制 |
+| 0x0A | 1000BASE-T 狀態 | 千兆狀態 |
 | 0x1F | 頁選擇 | 切私有頁 |
 
 ### 7.2 私有頁機制
@@ -1172,7 +1172,7 @@ rtl8168_mdio_write(tp, 0x14, 0x18c1);
 
 ### 7.3 同源關係
 
-晶片內1G PHY 與獨立 **RTL8211 1G PHY 同源**，是其整合版本；光纖型號外接 RTL8211FS（見第十四章）。
+晶片內千兆 PHY 與獨立 **RTL8211 千兆 PHY 同源**，是其整合版本；光纖型號外接 RTL8211FS（見第十四章）。
 
 ---
 
@@ -1218,9 +1218,9 @@ rtl8168_mdio_write(tp, 0x14, 0x18c1);
 
 ## 九、韌體位元組碼直譯器（主機執行）
 
-### 9.1 關鍵概念：韌體不是在網絡卡 CPU 上跑
+### 9.1 關鍵概念：韌體不是在網路卡 CPU 上跑
 
-RTL8168 的 `.fw` 檔案（rtl8168d/e/f/g/h...fw）是一段 **PHY 設定位元組碼**，由**主機驅動裡的直譯器逐條執行**，最終翻譯成一系列 MDIO 讀寫，而不是下載到網絡卡內部 CPU 執行。這與真正的網絡卡韌體（在晶片內 MCU 執行）不同，需特別注意。
+RTL8168 的 `.fw` 檔案（rtl8168d/e/f/g/h...fw）是一段 **PHY 設定位元組碼**，由**主機驅動裡的直譯器逐條執行**，最終翻譯成一系列 MDIO 讀寫，而不是下載到網路卡內部 CPU 執行。這與真正的網路卡韌體（在晶片內 MCU 執行）不同，需特別注意。
 
 ### 9.2 韌體頭 fw_info
 
@@ -1600,6 +1600,6 @@ ip -s link show eth0
 
 - Realtek RTL8111B/8168B Registers Datasheet Rev1.0
 - r8168 v8.057.00 原始碼：r8168_n.c / r8168.h / r8168_firmware.c / r8168_rss.c / rtltool.c
-- 對照：RTL8101（100M）、RTL8125（2.5G）、RTL815x USB 深度手冊、RTL8211/8211FS
+- 對照：RTL8101（百兆）、RTL8125（2.5G）、RTL815x USB 深度手冊、RTL8211/8211FS
 
 > 暫存器/位段/描述符以官方驅動原始碼為準，datasheet 佐證；私有/隱藏內容可能隨矽步進變化，以具體型號驅動版本為準。

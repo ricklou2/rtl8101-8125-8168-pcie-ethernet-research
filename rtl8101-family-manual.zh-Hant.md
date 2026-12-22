@@ -1,6 +1,6 @@
 > [English](rtl8101-family-manual.en.md) · [简体中文](rtl8101-family-manual.md) · [**繁體中文**](rtl8101-family-manual.zh-Hant.md)
 
-# RTL8101 家族深度技術手冊：PCI Express 100M乙太網路控制器（增強版）
+# RTL8101 家族深度技術手冊：PCI Express 百兆乙太網路控制器（增強版）
 
 > 本手冊對標 RTL815x 深度手冊的完善程度，系統講解 Realtek **RTL8101 家族**（PCI Express 10/100M 整合乙太網路控制器）的型號列舉、通訊原理、主機介面、暫存器逐項詳解（含公開/私有/隱藏標記、位段與程式碼舉例）、描述符、PHY 多套訪問通道、硬體卸載、自檢/回路測試、EEPROM/OTP、MCU 補丁，以及完整的 Linux 除錯方法。
 >
@@ -30,7 +30,7 @@
 
 ### 1.1 它是什麼
 
-RTL8101 家族是 Realtek 面向**主機板板載、筆記本、嵌入式、工控**的100M乙太網路單晶片控制器。一顆晶晶片內整合了完整乙太網路資料通路所需的全部模組：
+RTL8101 家族是 Realtek 面向**主機板板載、筆記本、嵌入式、工控**的百兆乙太網路單晶片控制器。一顆晶片內整合了完整乙太網路資料通路所需的全部模組：
 
 | 模組 | 作用 |
 |---|---|
@@ -55,9 +55,9 @@ RTL8101 家族是 Realtek 面向**主機板板載、筆記本、嵌入式、工�
 | 描述符 | 16 位元組緊湊格式，ring 預設 256（32~1024） |
 | 硬體能力 | 校驗和、VLAN、SG、TSO、流控、WOL |
 
-### 1.3 與 USB 網絡卡（RTL8152/8153）的本質差異
+### 1.3 與 USB 網路卡（RTL8152/8153）的本質差異
 
-| 對比維度 | RTL8101（PCIe） | RTL8152（USB 2.0 100M） |
+| 對比維度 | RTL8101（PCIe） | RTL8152（USB 2.0 百兆） |
 |---|---|---|
 | 主機匯流排 | PCI Express | USB |
 | 暫存器訪問 | 直接 MMIO（`ioread32/iowrite32`） | EP0 vendor 控制傳輸封裝 |
@@ -67,7 +67,7 @@ RTL8101 家族是 Realtek 面向**主機板板載、筆記本、嵌入式、工�
 | 中斷 | MSI / INTx | USB 傳輸完成回撥 |
 | 初始化握手 | 復位 + 暫存器直配，無韌體載入 | OOB 握手 + AUTOLOAD_DONE + 韌體 |
 
-**一句話**：PCIe 網絡卡把"控制平面"和"資料平面"都做成記憶體對映的硬體暫存器與 DMA，CPU 可直接、低延遲地訪問；USB 網絡卡則把一切封裝進 USB 傳輸，需要 MCU 韌體參與。
+**一句話**：PCIe 網路卡把"控制平面"和"資料平面"都做成記憶體對映的硬體暫存器與 DMA，CPU 可直接、低延遲地訪問；USB 網路卡則把一切封裝進 USB 傳輸，需要 MCU 韌體參與。
 
 ---
 
@@ -198,7 +198,7 @@ PCIe 匯流排主控 DMA：把幀寫入主機記憶體，回寫描述符狀態�
 
 ### 3.5 為什麼用描述符環
 
-描述符環是一段**主機記憶體中的環形陣列**，每個描述符描述一個資料緩衝（實體位址 + 長度 + 控制位）。晶片與主機透過 `DescOwn` 位交接所有權，無需每個包都做暫存器握手，可批次 post、批次回收，配合 NAPI 降低中斷頻率，是高效能網絡卡的標準設計。
+描述符環是一段**主機記憶體中的環形陣列**，每個描述符描述一個資料緩衝（實體位址 + 長度 + 控制位）。晶片與主機透過 `DescOwn` 位交接所有權，無需每個包都做暫存器握手，可批次 post、批次回收，配合 NAPI 降低中斷頻率，是高效能網路卡的標準設計。
 
 ---
 
@@ -694,7 +694,7 @@ while (RTL_R32(tp, PHYAR) & 0x80000000) udelay(10);
 |---|---|---|
 | PowerSaveStatus | 0x80 | 節能狀態 |
 | TxFlowCtrl/RxFlowCtrl | 0x40/0x20 | 流控 |
-| _100bps/_10bps | 0x08/0x04 | 100M/十兆 |
+| _100bps/_10bps | 0x08/0x04 | 百兆/十兆 |
 | LinkStatus | 0x02 | 鏈路 |
 | FullDup | 0x01 | 全雙工 |
 
@@ -947,7 +947,7 @@ struct RxDesc { u32 opts1; u32 opts2; u64 addr; };
 
 | 位 | 名稱 | 含義 |
 |---|---|---|
-| 31 | DescOwn | 1=網絡卡所有，0=主機所有 |
+| 31 | DescOwn | 1=網路卡所有，0=主機所有 |
 | 30 | RingEnd | 環結尾（迴繞） |
 | 29 | FirstFrag | 第一分片 |
 | 28 | LastFrag | 最後分片 |
@@ -1041,7 +1041,7 @@ PHY 經 MDIO（Clause 22）訪問，位址 0~31。標準暫存器定義：
 | 0x06 | ANER | 自動協商擴充 |
 | 0x07 | ANNPTR | 下一頁傳送 |
 | 0x08 | ANLNPTR | 鏈路夥伴下一頁 |
-| 0x09 | 100BASE-TX 控制 | 100M控制 |
+| 0x09 | 100BASE-TX 控制 | 百兆控制 |
 | 0x10~0x19 | 私有 | Realtek 私有功能 |
 | 0x1F | 頁選擇 | 切換私有頁 |
 
@@ -1079,7 +1079,7 @@ rtl8101_mdio_write(tp, MII_ADVERTISE, anar & ~(ADVERTISE_PAUSE_CAP | ADVERTISE_P
 
 ### 7.5 PHY 同源關係
 
-- 晶片內100M PHY 與獨立 **RTL8201 100M PHY 同源**，是其晶片內整合版本；
+- 晶片內百兆 PHY 與獨立 **RTL8201 百兆 PHY 同源**，是其晶片內整合版本；
 - 無獨立 PHY 型號與外部腳位，MDIO 訪問的是晶片內 PHY 模組。
 
 ---
@@ -1176,7 +1176,7 @@ CPlusCmd 的 Force_txflow/Force_rxflow 與 PHY 自動協商配合，接收緩衝
 
 ### 10.1 ethtool 自檢（self_test）
 
-驅動透過 ethtool 提供網絡卡自檢，包含暫存器/中斷/回路等測試項，結果以陣列返回。
+驅動透過 ethtool 提供網路卡自檢，包含暫存器/中斷/回路等測試項，結果以陣列返回。
 
 ```bash
 ethtool -t eth0          # 離線/線上自檢
@@ -1198,7 +1198,7 @@ RTL_W32(tp, TxConfig, RTL_R32(tp, TxConfig) | TxMACLoopBack);
 
 ### 10.3 線纜診斷說明
 
-RTL8101 為100M家族，本驅動未提供1G/2.5G 家族那樣完整的 RTCT 逐線對 TDR 暫存器介面；線纜物理層診斷主要依靠：
+RTL8101 為百兆家族，本驅動未提供千兆/2.5G 家族那樣完整的 RTCT 逐線對 TDR 暫存器介面；線纜物理層診斷主要依靠：
 - PHY 狀態暫存器（鏈路、錯誤、錯誤計數）；
 - 回路測試定位故障在 MAC 還是 PHY；
 - 配合外部線纜測試儀。更高階的 RTCT 線纜測試見 RTL8168/8125 手冊。
@@ -1361,14 +1361,14 @@ ethtool -k eth0          # 硬體卸載開關狀態（校驗/TSO/VLAN/gro/gso）
 ethtool -K eth0 tso on rx on tx on gso off   # 開關卸載
 ethtool -d eth0          # 暫存器 dump
 ethtool -e eth0          # EEPROM dump
-ethtool -t eth0          # 網絡卡自檢
+ethtool -t eth0          # 網路卡自檢
 ethtool --show-eee eth0  # EEE 節能狀態
-ethtool -S eth0          # 網絡卡私有統計計數器
+ethtool -S eth0          # 網路卡私有統計計數器
 ethtool -a eth0          # 流控（pause）狀態
 ethtool -c eth0          # 中斷合併（coalesce）
 ethtool -C eth0 rx-usecs 50   # 調中斷緩解
 ethtool -P eth0          # 永久 MAC 位址
-ethtool -p eth0 10       # 定位網絡卡（LED 閃爍）
+ethtool -p eth0 10       # 定位網路卡（LED 閃爍）
 ```
 
 ### 13.3 ip / 鏈路與位址
@@ -1456,7 +1456,7 @@ devmem2 0xFxxxxxxx                # 讀暫存器（謹慎）
 
 | 現象 | 排查順序 |
 |---|---|
-| 網絡卡不識別 | lspci → dmesg → 驅動是否載入/版本識別是否 Unknown |
+| 網路卡不識別 | lspci → dmesg → 驅動是否載入/版本識別是否 Unknown |
 | 鏈路不通 | ethtool eth0 → PHYstatus → PHY 回路 → 線纜/對端 |
 | 丟包 | ip -s → ethtool -S → dropwatch → 環大小/中斷 → FIFO 溢位 |
 | 效能低 | 卸載是否生效(-k) → 中斷分佈 → 中斷合併 → DMA 突發/流控 |

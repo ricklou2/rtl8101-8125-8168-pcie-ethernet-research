@@ -30,11 +30,11 @@
 
 ### 1.1 單晶片整合
 
-RTL8125 是 Realtek 主流 **2.5G 板載/獨立網絡卡**單晶片，48-QFN 封裝，整合：
+RTL8125 是 Realtek 主流 **2.5G 板載/獨立網路卡**單晶片，48-QFN 封裝，整合：
 
 - 四速 MAC（10/100/1000/2500）；
 - **PCIe 2.1 控制器 + PHY**（1-Lane，2.5/5Gbps）；
-- 晶片內多速率 PHY（2.5G 用 PAM16+LDPC，1G用 4D-PAM5）；
+- 晶片內多速率 PHY（2.5G 用 PAM16+LDPC，千兆用 4D-PAM5）；
 - DMA 引擎、FIFO、描述符 ring；
 - 管理微處理器（執行韌體）、PTP 硬體、RSS、DASH、雙 VLAN、協議卸載；
 - 25MHz 晶振時脈；eFuse/可選 EEPROM。
@@ -60,7 +60,7 @@ MAC/描述符/間接通道與 RTL8168、RTL815x 一脈相承；晶片內 PHY 與
 | ID | 說明 |
 |---|---|
 | 0x8125 | 標準 2.5G |
-| 0x8162 | 把 2.5G 型號列舉為1G相容型號 |
+| 0x8162 | 把 2.5G 型號列舉為千兆相容型號 |
 
 ### 2.2 完整型號表（CFG2~17）
 
@@ -90,7 +90,7 @@ MAC/描述符/間接通道與 RTL8168、RTL815x 一脈相承；晶片內 PHY 與
 
 ### 2.4 版本識別
 
-同樣讀 TxConfig 的版本組與 ICVerID，結合 OCP/eFuse 區分；無法識別置 Unknown 走保守路徑。0x8162 列舉下驅動按1G能力執行，保證舊平臺相容。
+同樣讀 TxConfig 的版本組與 ICVerID，結合 OCP/eFuse 區分；無法識別置 Unknown 走保守路徑。0x8162 列舉下驅動按千兆能力執行，保證舊平臺相容。
 
 ---
 
@@ -359,7 +359,7 @@ u8 cmd = RTL_R8(tp, ChipCmd);
 #### `0x38` TxPoll　[公開]
 
 - **域**：命令　**訪問寬度**：byte　**屬性**：公開
-- **功能**：傳送輪詢，寫 HPQ/NPQ 位通知網絡卡立即輪詢對應 TX 環；另有 TPPOLL_8125=0x90。
+- **功能**：傳送輪詢，寫 HPQ/NPQ 位通知網路卡立即輪詢對應 TX 環；另有 TPPOLL_8125=0x90。
 
 | 位段 | 值 |
 |---|---|
@@ -370,7 +370,7 @@ u8 cmd = RTL_R8(tp, ChipCmd);
 **操作舉例**
 
 ```c
-RTL_W8(tp, TxPoll, NPQ);   /* 通知網絡卡有新 TX 描述符 */
+RTL_W8(tp, TxPoll, NPQ);   /* 通知網路卡有新 TX 描述符 */
 ```
 
 ### G5 中斷（主 + 多組 V2）
@@ -642,7 +642,7 @@ while (RTL_R32(tp, PHYAR) & 0x80000000) udelay(10);
 | PowerSaveStatus | 0x80 | 節能狀態 |
 | TxFlowCtrl/RxFlowCtrl | 0x40/0x20 | 流控 |
 | _2500bps | 0x10 | 2.5G（依型號） |
-| _100bps/_10bps | 0x08/0x04 | 100M/十兆 |
+| _100bps/_10bps | 0x08/0x04 | 百兆/十兆 |
 | LinkStatus | 0x02 | 鏈路 |
 | FullDup | 0x01 | 全雙工 |
 
@@ -1143,11 +1143,11 @@ DDWord1 為 addr 或 RSSInfo/RSSResult，DDWord2 為 opts2/opts1，僅 16 位元
 
 ### 7.1 標準 Clause 22
 
-BMCR/BMSR、PHY ID1/2、ANAR/ANLPAR/ANER、1G控制/狀態，頁選擇 0x1F。
+BMCR/BMSR、PHY ID1/2、ANAR/ANLPAR/ANER、千兆控制/狀態，頁選擇 0x1F。
 
 ### 7.2 私有頁與多速率設定
 
-寫 0x1F 選頁後訪問 0x10~0x19，設定 2.5G PAM16/LDPC、1G PAM5、MDI 交叉、TPS、FIFO 等。驅動大量用 0x13/0x14/0x15/0x19 成對訪問。
+寫 0x1F 選頁後訪問 0x10~0x19，設定 2.5G PAM16/LDPC、千兆 PAM5、MDI 交叉、TPS、FIFO 等。驅動大量用 0x13/0x14/0x15/0x19 成對訪問。
 
 ### 7.3 同源關係
 
@@ -1464,7 +1464,7 @@ cat /proc/net/dev
 | 現象 | 排查 |
 |---|---|
 | 2.5G 協商失敗 | PHY 私有頁、PAM16/LDPC、對端能力、CAT5e 以上線纜 |
-| 降為1G | Device ID 0x8162、自動協商、韌體、驅動版本 |
+| 降為千兆 | Device ID 0x8162、自動協商、韌體、驅動版本 |
 | PTP 異常 | ethtool -T、hwtstamp 設定、tx 時間戳超時統計、PHC |
 | 多佇列不併行 | MSI-X、RSS(-x)、中斷親和、佇列數 |
 | DASH 不通 | 韌體、DASH 緩衝所有權、CMAC 復位 |
@@ -1502,7 +1502,7 @@ cat /proc/net/dev
 
 - RTL8125B/BS/BI Datasheet Rev1.6、RTL8125BG/BGS Datasheet
 - r8125 v9.018.00 原始碼：r8125_n.c / r8125.h / firmware / rss / ptp / dash / rtltool
-- 對照：RTL8101（100M）、RTL8168（1G）、RTL815x USB 深度手冊、RTL8221/8221D
+- 對照：RTL8101（百兆）、RTL8168（千兆）、RTL815x USB 深度手冊、RTL8221/8221D
 - Linux：linuxptp（ptp4l/phc2sys）、ethtool、Documentation/networking/
 
 > 暫存器/位段/描述符以官方驅動原始碼為準，datasheet 佐證；私有/隱藏內容可能隨矽步進變化，以具體型號驅動版本為準。

@@ -166,10 +166,10 @@ When the receive side is about to fill, the MAC sends PAUSE frames (802.3x) via 
 The NIC declares a Memory BAR in PCI configuration space; the driver ioremaps it and reads/writes registers directly via MMIO. Access widths are 8/16/32 bits and the register window is about 256 bytes.
 
 ```c
-#define RTL_R8(reg) readb(tp->mmio + (reg))
-#define RTL_R16(reg) readw(tp->mmio + (reg))
-#define RTL_R32(reg) readl(tp->mmio + (reg))
-#define RTL_W8(reg, v) writeb((v), tp->mmio + (reg))
+#define RTL_R8(reg)   readb(tp->mmio + (reg))
+#define RTL_R16(reg)  readw(tp->mmio + (reg))
+#define RTL_R32(reg)  readl(tp->mmio + (reg))
+#define RTL_W8(reg,v) writeb((v), tp->mmio + (reg))
 ```
 
 ### 4.2 The six private access channels
@@ -1080,10 +1080,10 @@ u32 ibis = RTL_R32(tp, 0xFB);
 ### 6.1 Descriptor Structure
 
 ```c
-struct TxDesc { u32 opts1; u32 opts2; u64 addr; };/* 16B */
-struct RxDesc { u32 opts1; u32 opts2; u64 addr; };/* 16B */
+struct TxDesc { u32 opts1; u32 opts2; u64 addr; };            /* 16B */
+struct RxDesc { u32 opts1; u32 opts2; u64 addr; };            /* 16B */
 struct RxDescV2 { u32 opts1; u32 opts2; u64 addr;
-                  u32 rsvd1; u32 RSSResult; u64 rsvd2; };/* 32B */
+                  u32 rsvd1; u32 RSSResult; u64 rsvd2; };     /* 32B */
 ```
 
 ### 6.2 Common bits
@@ -1262,10 +1262,10 @@ Each instruction encodes its opcode in the top 4 bits of a word (opcode = action
 while (pc < fw_len) {
     action = code[pc++];
     switch (action >> 28) {
-    case PHY_READ: reg = mdio_read(action & 0x1f); break;
-    case PHY_WRITE: mdio_write(action & 0x1f, val); break;
+    case PHY_READ:   reg = mdio_read(action & 0x1f); break;
+    case PHY_WRITE:  mdio_write(action & 0x1f, val); break;
     case PHY_DELAY_MS: msleep(action & 0xffff); break;
-    case PHY_BJMPN: if (cond) pc = target; break;
+    case PHY_BJMPN:  if (cond) pc = target; break;
     /* ...other opcodes handle read-modify-write / branches / counters */
     }
 }
@@ -1453,7 +1453,7 @@ struct rtltool_cmd { unsigned cmd, offset, len, data; };
 Complete user-space program (same as in the RTL8101 chapter, just change the command numbers):
 
 ```c
-/* rtltool_dump.c gcc rtltool_dump.c -o rtltool_dump */
+/* rtltool_dump.c  gcc rtltool_dump.c -o rtltool_dump */
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
@@ -1476,11 +1476,11 @@ static int rtl(int fd, const char *n, unsigned c, unsigned o, unsigned l)
 }
 int main(int ac, char **av)
 {
-    const char *n = ac > 1 ? av[1]: "eth0";
+    const char *n = ac > 1 ? av[1] : "eth0";
     int fd = socket(AF_INET, SOCK_DGRAM, 0);
-    rtl(fd, n, 0, 0x37, 1);/* ChipCmd */
-    rtl(fd, n, 2, 0x01, 2);/* PHY BMSR */
-    rtl(fd, n, 8, 0x1B0, 4);/* ERI(READ_ERI=8) */
+    rtl(fd, n, 0, 0x37, 1);    /* ChipCmd */
+    rtl(fd, n, 2, 0x01, 2);    /* PHY BMSR */
+    rtl(fd, n, 8, 0x1B0, 4);   /* ERI（READ_ERI=8） */
     close(fd);
     return 0;
 }
@@ -1489,14 +1489,14 @@ int main(int ac, char **av)
 ### 15.2 Full ethtool set
 
 ```bash
-ethtool -i eth0 # driver/firmware/bus-info
+ethtool -i eth0              # driver/firmware/bus-info
 ethtool -g/-G eth0           # ring sizes / adjust
 ethtool -k/-K eth0           # offload states / toggle
-ethtool -d eth0 # register dump
+ethtool -d eth0              # register dump
 ethtool -e/-E eth0           # EEPROM read/write
-ethtool -t eth0 # self-test
-ethtool -S eth0 # Private statistics
-ethtool --show-eee/--set-eee eth0 # EEE
+ethtool -t eth0              # self-test
+ethtool -S eth0              # Private statistics
+ethtool --show-eee/--set-eee eth0   # EEE
 ethtool -a/-c/-C eth0        # flow control / interrupt coalescing / tune
 ethtool -l/-L eth0           # queue count / adjust
 ethtool -x eth0              # RSS indirection table / hash
@@ -1507,10 +1507,10 @@ ethtool -p eth0 10           # identify the NIC
 ### 15.3 Driver procfs / sysfs (r8168 specifics)
 
 ```bash
-ls/proc/net/r8168/<iface>/
+ls /proc/net/r8168/<iface>/
 cat /proc/net/r8168/<iface>/cdt        # cable diagnostics (needs testmode first)
-cat/proc/net/r8168/<iface>/cdt_poe # PoE cable diagnostics
-ls/sys/class/net/eth0/rtk_adv/
+cat /proc/net/r8168/<iface>/cdt_poe    # PoE cable diagnostics
+ls /sys/class/net/eth0/rtk_adv/
 echo 1 > /sys/class/net/eth0/rtk_adv/testmode   # enter advanced test mode
 ```
 
@@ -1527,8 +1527,8 @@ ls -l /lib/firmware/rtl_nic/    # whether the .fw files are in place
 ```bash
 cat /proc/interrupts | grep eth0      # per-vector MSI-X distribution
 # Bind a queue interrupt to a specific CPU
-echo 08 >/proc/irq/<irq>/smp_affinity
-ls/sys/class/net/eth0/queues/
+echo 08 > /proc/irq/<irq>/smp_affinity
+ls /sys/class/net/eth0/queues/
 ```
 
 ### 15.6 Kernel logs and PCI
@@ -1542,8 +1542,8 @@ modinfo r8168                 # module parameters (eee_enable, etc.)
 ### 15.7 Dynamic debug and ftrace
 
 ```bash
-echo 'module r8168 +p' >/sys/kernel/debug/dynamic_debug/control
-cd/sys/kernel/debug/tracing
+echo 'module r8168 +p' > /sys/kernel/debug/dynamic_debug/control
+cd /sys/kernel/debug/tracing
 echo function > current_tracer
 echo rtl8168* > set_ftrace_filter
 echo 1 > tracing_on; cat trace_pipe
@@ -1556,7 +1556,7 @@ tcpdump -i eth0 -nn -e -w cap.pcap
 dropwatch -l kas
 perf top
 perf record -g -a -- sleep 10
-cat/proc/net/dev
+cat /proc/net/dev
 ip -s link show eth0
 ```
 

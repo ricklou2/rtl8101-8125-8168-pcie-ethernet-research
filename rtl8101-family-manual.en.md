@@ -80,7 +80,7 @@ The whole family uses just **one device ID (0x8136)** in PCI configuration space
 The version field consists of two parts:
 
 ```c
-reg = TxConfig & 0x7C800000;/* version group: hardware series */
+reg     = TxConfig & 0x7C800000;   /* version group: hardware series */
 ICVerID = TxConfig & 0x00700000;   /* IC version ID: silicon stepping */
 ```
 
@@ -139,29 +139,29 @@ ICVerID = TxConfig & 0x00700000;   /* IC version ID: silicon stepping */
 ### 3.1 Overall block diagram
 
 ```
-    PCI Express slot
+   PCI Express slot
  ┌──────────────────────────────┐
- │ HSON/HSOp TX differential        │ 
- │ HSIN/HSIP RX differential        │ 
- │ REFCLK_P/N 100MHz reference clock │ 
+ │ HSON/HSOp TX differential     │
+ │ HSIN/HSIP RX differential     │
+ │ REFCLK_P/N 100MHz ref clock   │
  └──────────────┬───────────────┘
                 ▼
  ┌──────────────────────────────┐
- │ PCIe controller + PCIe PHY       │  link training/enum/PM/MSI
- │ 8b/10b,LFSR scrambling,differential driver │ 
+ │  PCIe controller + PCIe PHY   │  Link training/enum/PM/MSI
+ │  8b/10b, LFSR, TX driver      │
  ├──────────────────────────────┤
- │ Bus-master DMA engine            │  direct host-memory ring/buffer DMA
+ │  Bus-master DMA engine        │  Direct host-memory ring/buffer DMA
  ├──────────────────────────────┤
- │ on-chip TX/RX buffer (embedded mem) │  absorbs speed mismatch/bursts
+ │  On-chip TX/RX buffer (SRAM)  │  Absorbs rate mismatch/bursts
  ├──────────────────────────────┤
- │ Ethernet MAC: filter/CRC/VLAN/   │ 
- │ LSO/flow control                 │ 
+ │  Ethernet MAC: filter/CRC/    │
+ │  VLAN/LSO/flow control        │
  ├──────────────────────────────┤
- │ 10/100 PHY(DSP + AFE)            │  equalisation/crosstalk/echo cancellation/CDR
+ │  10/100 PHY (DSP + AFE)       │  EQ/crosstalk/echo cancel/CDR
  └──────────────┬───────────────┘
-                ▼ MDI differential (via magnetics)→ RJ45
+                ▼ MDI differential (via transformer) -> RJ45
  ┌──────────────────────────────┐
- │ EEPROM(93C46/56) or OTP; GPIO    │ 
+ │ EEPROM(93C46/56) or OTP; GPIO │
  └──────────────────────────────┘
 ```
 
@@ -175,24 +175,24 @@ ICVerID = TxConfig & 0x00700000;   /* IC version ID: silicon stepping */
 ### 3.3 Transmit direction (host → cable)
 
 ```
- network stack sk_buff
+Protocol stack sk_buff
   ▼ driver takes a descriptor from the TX ring, fills buffer physical address/length/offload bits
 PCIe bus-master DMA: chip fetches the descriptor, then DMA-reads the data buffer
   ▼
 on-chip TX buffer → MAC (preamble/CRC, or VLAN/LSO/checksum)
   ▼
-PHY encoding/modulation driver → MDI → magnetics → RJ45
+PHY encoding/modulation driver -> MDI -> transformer -> RJ45
 ```
 
 ### 3.4 Receive direction (cable → host)
 
 ```
-PHY receive decoding → MAC filtering/CRC
+PHY RX decode -> MAC filter/CRC
   ▼
- on-chip receive buffer
+On-chip RX buffer
   ▼ chip uses the RX ring to find receive buffers pre-posted by the host
 PCIe bus-master DMA: writes the frame to host memory and updates descriptor status (Own/length/errors)
-  ▼ trigger MSI/INTx
+  ▼ Triggers MSI/INTx
 driver reads the descriptor, wraps data in sk_buff and hands it to the stack
 ```
 
@@ -209,10 +209,10 @@ A descriptor ring is a **circular array in host memory** where each descriptor d
 During probe the driver maps the BAR into kernel virtual address space, then reads/writes registers directly with `ioread8/16/32` and `iowrite8/16/32`. The driver wraps them in macros:
 
 ```c
-#define RTL_R8(tp, reg) ioread8((tp)->mmio_addr + (reg))
-#define RTL_R16(tp, reg) ioread16((tp)->mmio_addr + (reg))
-#define RTL_R32(tp, reg) ioread32((tp)->mmio_addr + (reg))
-#define RTL_W8(tp, reg, val) iowrite8((val), (tp)->mmio_addr + (reg))
+#define RTL_R8(tp, reg)   ioread8((tp)->mmio_addr + (reg))
+#define RTL_R16(tp, reg)  ioread16((tp)->mmio_addr + (reg))
+#define RTL_R32(tp, reg)  ioread32((tp)->mmio_addr + (reg))
+#define RTL_W8(tp, reg, val)  iowrite8((val), (tp)->mmio_addr + (reg))
 #define RTL_W16(tp, reg, val) iowrite16((val), (tp)->mmio_addr + (reg))
 #define RTL_W32(tp, reg, val) iowrite32((val), (tp)->mmio_addr + (reg))
 ```
@@ -241,10 +241,10 @@ while (RTL_R32(tp, PHYAR) & PHYAR_Flag) udelay(10);
 ### 4.4 ERI types and byte enables
 
 ```c
-ERIAR_ExGMAC = 0;/* general-purpose extended MAC */
+ERIAR_ExGMAC = 0;   /* general-purpose extended MAC */
 ERIAR_MSIX   = 1;   /* MSI-X table */
 ERIAR_ASF    = 2;   /* ASF management */
-/* Type shift 16, ByteEn shift 12, address must be 4-byte aligned */
+/* Type shifted by 16, ByteEn by 12; address must be 4-byte aligned */
 ```
 
 ---
@@ -1060,9 +1060,9 @@ The PHY is accessed over MDIO (Clause 22) at addresses 0~31. Standard register d
 Writing 0x1F selects a page, and then accessing a register address reaches a private register space far larger than 32 registers. Seen in the driver:
 
 ```c
-rtl8101_mdio_write(tp, 0x1F, 0x0001);/* switch to page 1 */
+rtl8101_mdio_write(tp, 0x1F, 0x0001);   /* switch to page 1 */
 gphy_val = rtl8101_mdio_read(tp, 0x1B); /* read 0x1B on page 1 */
-rtl8101_mdio_write(tp, 0x1F, 0x0000);/* return to page 0 */
+rtl8101_mdio_write(tp, 0x1F, 0x0000);   /* return to page 0 */
 ```
 
 ### 7.4 PHY **Example**
@@ -1279,8 +1279,8 @@ The driver exposes private-space access through the `SIOCRTLTOOL` (= SIOCDEVPRIV
 ```c
 struct rtltool_cmd {
     u32 cmd;     /* command number */
-    u32 offset;/* register/PHY/OCP address */
-    u32 len;/* Access length (bytes) */
+    u32 offset;  /* register/PHY/OCP address */
+    u32 len;     /* Access length (bytes) */
     u32 data;    /* read/write data */
 };
 ```
@@ -1303,7 +1303,7 @@ Command enum (rtltool.h):
  full user space Example:
 
 ```c
-/* rtltool_dump.c gcc rtltool_dump.c -o rtltool_dump */
+/* rtltool_dump.c  gcc rtltool_dump.c -o rtltool_dump */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1337,11 +1337,11 @@ static int rtl_read(int fd, const char *ifname,
 
 int main(int argc, char **argv)
 {
-    const char *ifname = argc > 1 ? argv[1]: "eth0";
+    const char *ifname = argc > 1 ? argv[1] : "eth0";
     int fd = socket(AF_INET, SOCK_DGRAM, 0);
-    rtl_read(fd, ifname, RTLTOOL_READ_MAC, 0x37, 1);/* ChipCmd */
-    rtl_read(fd, ifname, RTLTOOL_READ_MAC, 0x3E, 2);/* IntrStatus */
-    rtl_read(fd, ifname, RTLTOOL_READ_PHY, 0x01, 2);/* BMSR */
+    rtl_read(fd, ifname, RTLTOOL_READ_MAC, 0x37, 1);  /* ChipCmd */
+    rtl_read(fd, ifname, RTLTOOL_READ_MAC, 0x3E, 2);  /* IntrStatus */
+    rtl_read(fd, ifname, RTLTOOL_READ_PHY, 0x01, 2);  /* BMSR */
     rtl_read(fd, ifname, RTLTOOL_READ_MAC_OCP, 0xD006, 2);
     close(fd);
     return 0;
@@ -1354,20 +1354,20 @@ int main(int argc, char **argv)
 
 ```bash
 ethtool -i eth0          # driver name/version/firmware/bus-info (PCI address)
-ethtool eth0 # link status, speed, duplex, auto-negotiation
-ethtool -g eth0 # descriptor ring (ring) current/maximum
+ethtool eth0             # link status, speed, duplex, auto-negotiation
+ethtool -g eth0          # descriptor ring (ring) current/maximum
 ethtool -G eth0 rx 512 tx 512   # change ring sizes
 ethtool -k eth0          # hardware offload states (csum/TSO/VLAN/gro/gso)
-ethtool -K eth0 tso on rx on tx on gso off # toggle offloads
-ethtool -d eth0 # register dump
-ethtool -e eth0 # EEPROM dump
+ethtool -K eth0 tso on rx on tx on gso off   # toggle offloads
+ethtool -d eth0          # register dump
+ethtool -e eth0          # EEPROM dump
 ethtool -t eth0          # NIC self-test
-ethtool --show-eee eth0 # EEE power saving status
+ethtool --show-eee eth0  # EEE power saving status
 ethtool -S eth0          # NIC private statistic counters
-ethtool -a eth0 # flow control (pause) status
-ethtool -c eth0 # interrupt coalescing (coalesce)
+ethtool -a eth0          # flow control (pause) status
+ethtool -c eth0          # interrupt coalescing (coalesce)
 ethtool -C eth0 rx-usecs 50   # tune interrupt mitigation
-ethtool -P eth0 # permanent MAC address
+ethtool -P eth0          # permanent MAC address
 ethtool -p eth0 10       # identify the NIC (blink LEDs)
 ```
 
@@ -1375,8 +1375,8 @@ ethtool -p eth0 10       # identify the NIC (blink LEDs)
 
 ```bash
 ip link show eth0                 # link, MAC, UP/DOWN, offload flags
-ip -s link show eth0 # TX/RX packets/error/drop statistics
-ip addr show eth0 # IP address
+ip -s link show eth0              # TX/RX packets/error/drop statistics
+ip addr show eth0                 # IP address
 ip -d link show eth0              # driver details
 ethtool -i eth0 | grep bus-info   # get the PCI slot address
 ```
@@ -1386,7 +1386,7 @@ ethtool -i eth0 | grep bus-info   # get the PCI slot address
 ```bash
 dmesg | grep -i eth0              # enumeration/version/link/errors
 dmesg -w                          # follow link changes and interrupts live
-lspci -vvv -s 02: 00.0 # PCI configuration, Capability, LnkSta speed
+lspci -vvv -s 02:00.0             # PCI configuration, Capability, LnkSta speed
 ```
 
 Driver module parameters (using r8101 as an example):
@@ -1399,19 +1399,19 @@ modprobe r8101 debug=1            # enable debug output (if supported)
 ### 13.5 Dynamic debug
 
 ```bash
-# Enable driver all pr_debug/dev_dbg
-echo 'module r8101 +p' >/sys/kernel/debug/dynamic_debug/control
+# Enable all pr_debug/dev_dbg in the driver
+echo 'module r8101 +p' > /sys/kernel/debug/dynamic_debug/control
 # Enable only one source file
-echo 'file r8101_n.c +p' >/sys/kernel/debug/dynamic_debug/control
+echo 'file r8101_n.c +p' > /sys/kernel/debug/dynamic_debug/control
 # Disable
-echo 'module r8101 -p' >/sys/kernel/debug/dynamic_debug/control
-cat/sys/kernel/debug/dynamic_debug/control | grep r8101
+echo 'module r8101 -p' > /sys/kernel/debug/dynamic_debug/control
+cat /sys/kernel/debug/dynamic_debug/control | grep r8101
 ```
 
 ### 13.6 Ftrace/tracepoint
 
 ```bash
-cd/sys/kernel/debug/tracing
+cd /sys/kernel/debug/tracing
 echo function > current_tracer
 echo r8101* > set_ftrace_filter
 echo 1 > tracing_on
@@ -1425,8 +1425,8 @@ echo 1 > events/net/netif_receive_skb/enable
 
 ```bash
 ls /sys/class/net/eth0/device/    # device model, driver link, resources
-cat/sys/class/net/eth0/device/uevent
-ls/sys/class/net/eth0/queues/# TX/RX queues
+cat /sys/class/net/eth0/device/uevent
+ls /sys/class/net/eth0/queues/    # TX/RX queues
 cat /proc/interrupts | grep eth0  # per-CPU interrupt distribution
 cat /proc/net/dev                 # kernel network statistics
 ```
@@ -1446,8 +1446,8 @@ perf record -g -a -- sleep 10
 
 ```bash
 # Kernel PHY subsystem (newer kernels)
-ls/sys/class/mdio_bus/
-cat/sys/kernel/debug/mdio/*/phy-*/phy_registers 2>/dev/null
+ls /sys/class/mdio_bus/
+cat /sys/kernel/debug/mdio/*/phy-*/phy_registers 2>/dev/null
 # Read MMIO directly with devmem2 (needs the physical address of the BAR mapping)
 devmem2 0xFxxxxxxx                # read a register (use with care)
 ```

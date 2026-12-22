@@ -25,9 +25,9 @@ datasheet 的某一页，或某个驱动源码的某一行。
 |---|---|
 | `rtl8101-family-manual.md` | RTL8101 家族 —— PCIe 百兆以太网控制器，1495 行（三语：`.md` / `.en.md` / `.zh-Hant.md`） |
 | `rtl8125-family-manual.md` | RTL8125 家族 —— PCIe 2.5G 多速率控制器，1505 行（三语：`.md` / `.en.md` / `.zh-Hant.md`） |
-| `rtl8168-family-manual.md` | RTL8168 家族 —— PCIe 千兆以太网控制器，1602 行 |
+| `rtl8168-family-manual.md` | RTL8168 家族 —— PCIe 千兆以太网控制器，1602 行（三语：`.md` / `.en.md` / `.zh-Hant.md`） |
 
-RTL8101 与 RTL8125 手册已有三种语言版本（不带后缀的 `.md` 简体、`.en.md` 英文、`.zh-Hant.md` 繁体），RTL8168 手册目前仍为中文。
+三份手册均提供三种语言版本：不带后缀的 `.md` 为简体中文、`.en.md` 为英文、`.zh-Hant.md` 为繁体中文，每篇文件顶部均有语言互跳链接。
 | `references/` | 41 个文件：datasheet、寄存器映射、Layout 指南、厂商与 BSD 驱动、PXE/UEFI UNDI、配置工具 |
 
 ## 三大家族一览

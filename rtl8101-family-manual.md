@@ -1,3 +1,5 @@
+> [English](rtl8101-family-manual.en.md) · [**简体中文**](rtl8101-family-manual.md) · [繁體中文](rtl8101-family-manual.zh-Hant.md)
+
 # RTL8101 家族深度技术手册：PCI Express 百兆以太网控制器（增强版）
 
 > 本手册对标 RTL815x 深度手册的完善程度，系统讲解 Realtek **RTL8101 家族**（PCI Express 10/100M 集成以太网控制器）的型号枚举、通信原理、主机接口、寄存器逐项详解（含公开/私有/隐藏标记、位段与代码举例）、描述符、PHY 多套访问通道、硬件减负、自检/环回测试、EEPROM/OTP、MCU 补丁，以及完整的 Linux 调试方法。

@@ -25,9 +25,11 @@ datasheet page or a driver source line.
 
 | Path | Content |
 |---|---|
-| `rtl8101-family-manual.md` | RTL8101 family — PCIe 100M Ethernet controllers, ~1,080 lines |
-| `rtl8125-family-manual.md` | RTL8125 family — PCIe 2.5G multi-rate controllers, ~1,015 lines |
-| `rtl8168-family-manual.md` | RTL8168 family — PCIe GbE controllers, ~1,110 lines |
+| `rtl8101-family-manual.md` | RTL8101 family — PCIe 100M Ethernet controllers, 1,495 lines (three languages: `.md` / `.en.md` / `.zh-Hant.md`) |
+| `rtl8125-family-manual.md` | RTL8125 family — PCIe 2.5G multi-rate controllers, 1,505 lines |
+| `rtl8168-family-manual.md` | RTL8168 family — PCIe GbE controllers, 1,602 lines |
+
+The RTL8101 manual is available in three languages (`rtl8101-family-manual.md` 简体中文, `.en.md` English, `.zh-Hant.md` 繁體中文); the RTL8125 and RTL8168 manuals are currently Chinese only.
 | `references/` | 41 files: datasheets, register maps, layout guides, vendor and BSD drivers, PXE/UEFI UNDI, config tools |
 
 ## The three families at a glance
